@@ -1,86 +1,88 @@
+from pyswip import Prolog
 import difflib
 import socket
 
-dictionary = {
-    "¿Cómo describirías tu infancia?": "Feliz y llena de aventuras.",
-    "¿Prefieres estar solo o en grupo?": "Suelo disfrutar de mi tiempo a solas.",
-    "¿Qué tipo de libros te gusta leer?": "Me encantan los libros sobre IA y crecimiento personal.",
-    "¿Cuál ha sido tu mayor logro hasta ahora?": "Comprar mi primer coche.",
-    "¿Qué valoras más en una amistad?": "La lealtad.",
-    "¿Eres más racional o emocional?": "Diría que emocional, pero intento balancearlo.",
-    "¿Qué haces cuando te sientes estresado?": "Escucho música o salgo a caminar.",
-    "¿Te consideras una persona creativa?": "Sí, disfruto mucho crear cosas nuevas.",
-    "¿Cuál es tu mayor miedo?": "Quedarme estancado sin avanzar.",
-    "¿Qué te motiva cada día?": "La posibilidad de mejorar y aprender algo nuevo.",
-    "¿Cómo manejas los conflictos?": "Trato de comunicarme y resolver las cosas con calma.",
-    "¿Qué tipo de música prefieres?": "Rock alternativo.",
-    "¿Eres puntual o tiendes a llegar tarde?": "Soy bastante puntual.",
-    "¿Qué opinas sobre el cambio?": "Puede dar miedo, pero es necesario para crecer.",
-    "¿Cómo defines el éxito?": "Hacer lo que amo y sentirme en paz.",
-    "¿Cuál es tu hobby favorito?": "Pintar con acuarelas.",
-    "¿Te gusta planear o improvisar?": "Me gusta planear, pero soy flexible.",
-    "¿Qué te hace sentir orgulloso de ti mismo?": "Mi capacidad de superar obstáculos.",
-    "¿Prefieres la ciudad o el campo?": "El campo, por su tranquilidad.",
-    "¿Eres una persona espiritual o religiosa?": "Más bien espiritual.",
-    "¿Cuál ha sido tu mayor desafío personal?": "Aprender a aceptarme tal como soy.",
-    "¿Qué te inspira?": "Las personas que siguen sus pasiones.",
-    "¿Te consideras líder o seguidor?": "Me adapto según la situación, pero suelo tomar la iniciativa.",
-    "¿Cómo te ves en cinco años?": "Trabajando en algo que me apasione y con estabilidad.",
-    "¿Qué lugar del mundo te gustaría visitar?": "Japón, por su cultura y tecnología.",
-    "¿Cuál es tu película favorita y por qué?": "Interestelar, por su historia profunda y visuales increíbles.",
-    "¿Qué tipo de personas te incomodan?": "Las personas deshonestas.",
-    "¿Qué harías si no tuvieras miedo?": "Me lanzaría a emprender mi propio negocio.",
-    "¿Cuál es tu recuerdo más feliz?": "Un viaje familiar a la playa.",
-    "¿Cómo reaccionas ante la crítica?": "Intento escuchar y aprender de ella.",
-    "¿Cuál es tu comida favorita?": "Los chiles rellenos.",
-    "¿Tienes alguna manía o hábito curioso?": "Organizo todo por colores.",
-    "¿Qué serie te ha marcado?": "Breaking Bad, por su evolución de personajes.",
-    "¿Cómo te describirían tus amigos?": "Confiable, gracioso y leal.",
-    "¿Cuál es tu estación favorita del año y por qué?": "Otoño, por el clima y los colores.",
-    "¿Qué harías con un millón de dólares?": "Invertiría y ayudaría a mi familia.",
-    "¿Qué opinas sobre el trabajo en equipo?": "Fundamental para lograr objetivos grandes.",
-    "¿Qué cosas te hacen perder la paciencia?": "La injusticia y la falta de empatía.",
-    "¿Qué haces cuando necesitas tomar una decisión difícil?": "Tomo tiempo para pensar y consulto con alguien de confianza.",
-    "¿Qué es lo más importante en una relación de pareja?": "La comunicación honesta.",
-    "¿Tienes alguna meta personal en este momento?": "Sí, mejorar mi salud física.",
-    "¿Qué te hace reír siempre?": "Los chistes malos y espontáneos de mis amigos.",
-    "¿Te gustan los retos?": "Sí, me ayudan a crecer.",
-    "¿Cómo enfrentas tus errores?": "Intento aprender de ellos y pedir disculpas si hace falta.",
-    "¿Qué es lo que más valoras en la vida?": "Mi familia y mi libertad.",
-    "¿Qué te gustaría que dijeran de ti cuando no estás presente?": "Que soy una persona íntegra.",
-    "¿Cuál ha sido una decisión que cambió tu vida?": "Cambiar de carrera universitaria.",
-    "¿Cuál es tu lema personal?": "Haz lo mejor que puedas con lo que tienes.",
-    "¿Qué te relaja?": "Leer junto a una taza de té.",
-    "¿Qué te pone de buen humor al instante?": "Un mensaje inesperado de alguien que aprecio.",
-    "¿Qué opinas sobre el perdón?": "Es liberador, aunque no siempre fácil.",
-    "¿Quieres jugar ajedrez?": "Claro! <a href='/chess/'><button class='bg-blue-500 text-white px-4 py-1 rounded'>Jugar</button></a>",
-    "Ver mapa de lugares más emblemáticos de ZMG" : "Claro! <a href='/map/'><button class='bg-blue-500 text-white px-4 py-1 rounded'>Ver mapa</button></a>"
-    }
+#asegurar que el archivo de conocimiento Prolog se carga correctamente
+prolog = Prolog()
+try:
+    prolog.consult("conocimiento.pl")
+    print("conocimiento.pl cargado correctamente.")
+except Exception as e:
+    print(f"Error al cargar conocimiento.pl: {e}")
+    exit(1)
 
+def buscar_respuesta_exacta(pregunta):
+    try:
+        consulta = f'respuesta("{pregunta}", R).'
+        print(f"Consulta Prolog: {consulta}")
+        result = list(prolog.query(consulta))
+        if result:
+            return result[0]["R"]
+        return None
+    except Exception as e:
+        print(f"[ERROR al consultar Prolog]: {e}")
+        return None
+
+def buscar_respuesta(pregunta):
+    pregunta = pregunta.strip().lower()
+
+    # intento directo
+    respuesta = buscar_respuesta_exacta(pregunta)
+    if respuesta:
+        return respuesta
+
+    # busqueda aproximada
+    preguntas_posibles = [str(row["P"]) for row in prolog.query('respuesta(P, _).')]
+    print("Preguntas disponibles:", preguntas_posibles)
+
+    match = difflib.get_close_matches(pregunta, preguntas_posibles, n=1, cutoff=0.6)
+    if match:
+        print(f"Coincidencia aproximada: {match[0]}")
+        return buscar_respuesta_exacta(match[0])
+
+    return "No tengo una respuesta para eso."
+
+# Configurar socket
 serv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-serv.bind(('0.0.0.0', 8080))
+serv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # evita errores de puerto ocupado
+serv.bind(('127.0.0.1', 9090))
 serv.listen(5)
+print("Servidor escuchando en el puerto 9090...")
 
-print("Servidor escuchando en el puerto 8080...")
 while True:
-  conn, addr = serv.accept()
-  from_client = ''
-  while True:
-    data = conn.recv(4096)
-    if not data: break
-    
-    # lowercase
-    from_client += data.decode('utf8').strip().lower()
-    print(f"Consulta recibida: {from_client}")
+    conn, addr = serv.accept()
+    print(f"Conexión recibida desde: {addr}")
 
-    # Find close matches in the dictionary  
-    close_matches = difflib.get_close_matches(from_client, dictionary.keys(), n=1, cutoff=0.6)
-    
-    if close_matches:
-      matched_question = close_matches[0]
-      respuesta = dictionary[matched_question]
-      conn.send(respuesta.encode())
-    else:
-      conn.send("No tengo una respuesta para eso.".encode())
+    try:
+        data = conn.recv(4096)
 
-  conn.close()
+        if not data:
+            print("No se recibió ningún dato. Cerrando conexión.")
+            continue
+
+        # Asegurar que los datos estén en texto (no en bytes)
+        if isinstance(data, bytes):
+            pregunta = data.decode('utf-8').strip().lower()
+        else:
+            pregunta = data.strip().lower()
+
+        print(f"Pregunta recibida: {pregunta}")
+
+        # Buscar respuesta usando Prolog + fuzzy match
+        respuesta = buscar_respuesta(pregunta)
+        print(f"Respuesta enviada: {respuesta}")
+
+        # Enviar respuesta solo si es string
+        if isinstance(respuesta, str):
+            conn.sendall(respuesta.encode('utf-8'))
+        else:
+            conn.sendall(str(respuesta).encode('utf-8'))
+
+    except Exception as e:
+        print(f"[ERROR de socket]: {e}")
+        try:
+            conn.sendall("Ocurrió un error procesando tu pregunta.".encode('utf-8'))
+        except:
+            print("No se pudo enviar mensaje de error al cliente.")
+    finally:
+        conn.close()
